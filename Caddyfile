@@ -12,11 +12,30 @@
     }
 }
 
-# The classified-ads app is a separate compose project in /srv/classified-ads.
-# It joins this stack's network (app_default) and publishes no ports, so this
-# is the only thing making it reachable. The block lives here because this
-# repo owns /app/Caddyfile — a deploy from here rsyncs over whatever is on the
-# server, so removing this silently takes the ads site down.
+# Flohmarki (formerly classified-ads) is a separate compose project in
+# /srv/flohmarki. It joins this stack's network (app_default) and publishes no
+# ports, so this is the only thing making it reachable. The block lives here
+# because this repo owns /app/Caddyfile — a deploy from here rsyncs over
+# whatever is on the server, so removing this silently takes the site down.
+flohmarki.167-233-84-81.sslip.io {
+    reverse_proxy flohmarki:3000
+}
+
+# The app's names before the rename; kept so old links and bookmarks land.
 ads.167-233-84-81.sslip.io, classified.167-233-84-81.sslip.io {
-    reverse_proxy classified-ads:3000
+    redir https://flohmarki.167-233-84-81.sslip.io{uri} permanent
+}
+
+# qt-agent (Provider Intelligence Engine) — compose project in /srv/qt-agent,
+# joined to this network. Same pattern & warning as Flohmarki above: this
+# block must also exist in the derma6 repo Caddyfile or its deploy removes it.
+event-agent.167-233-84-81.sslip.io {
+    reverse_proxy qt-backend:8000
+}
+
+# supabase-wake status page: compose project in /srv/supabase-wake (repo
+# francesco-grani/supabase-wake), joined to this network. Same warning as above:
+# this block must also exist in the derma6 repo Caddyfile or its deploy removes it.
+supabase-wake.167-233-84-81.sslip.io {
+    reverse_proxy supabase-wake:80
 }
